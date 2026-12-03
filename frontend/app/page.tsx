@@ -70,9 +70,10 @@ export default function Home() {
     []
   );
 
-  async function getWallet() {
-    if (!window.ethereum) throw new Error("No injected wallet found. Open this app in MetaMask or another EVM wallet browser.");
-    return createWalletClient({ chain: qdayAevum, transport: custom(window.ethereum) });
+  async function getWallet(provider?: { request(args: { method: string; params?: unknown[] }): Promise<unknown> }) {
+    const activeProvider = provider ?? walletConnectProvider ?? window.ethereum;
+    if (!activeProvider) throw new Error("No wallet provider found. Connect a browser wallet or use WalletConnect.");
+    return createWalletClient({ chain: qdayAevum, transport: custom(activeProvider as Parameters<typeof custom>[0]) });
   }
 
   async function connectWalletConnect() {
@@ -136,7 +137,8 @@ export default function Home() {
   }
 
   async function addOrSwitchNetwork() {
-    if (!window.ethereum) return setNotice("No injected wallet found.");
+    const activeProvider = walletConnectProvider ?? window.ethereum;
+    if (!activeProvider) return setNotice("Connect a browser wallet or WalletConnect first.");
     setBusy(true);
     try {
       try {
@@ -147,7 +149,7 @@ export default function Home() {
       } catch (error) {
         const code = error && typeof error === "object" && "code" in error ? Number(error.code) : 0;
         if (code !== 4902) throw error;
-        await window.ethereum.request({
+        await activeProvider.request({
           method: "wallet_addEthereumChain",
           params: [{
             chainId: "0xABE5",
