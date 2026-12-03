@@ -75,7 +75,46 @@ export default function Home() {
     return createWalletClient({ chain: qdayAevum, transport: custom(window.ethereum) });
   }
 
-  async function connectWalletConnect() {\n    if (!WALLETCONNECT_PROJECT_ID) {\n      setNotice("WalletConnect is not configured. Add NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID in Vercel.");\n      return;\n    }\n    setBusy(true);\n    try {\n      walletConnectProvider = await EthereumProvider.init({\n        projectId: WALLETCONNECT_PROJECT_ID,\n        chains: [qdayAevum.id],\n        optionalChains: [qdayAevum.id],\n        showQrModal: true,\n        rpcMap: { [qdayAevum.id]: "https://rpc-test.qday.info" },\n        metadata: {\n          name: "AevumPay",\n          description: "Invoice-based tUSD8 settlement on QDay Aevum Testnet",\n          url: window.location.origin,\n          icons: [window.location.origin + "/icon.svg"]\n        }\n      });\n      await walletConnectProvider.connect();\n      const wallet = await getWallet(walletConnectProvider);\n      const [address] = await wallet.requestAddresses();\n      const id = await wallet.getChainId();\n      setAccount(address);\n      setChainId(id);\n      if (id === qdayAevum.id) {\n        await refreshBalance(address);\n        setNotice("WalletConnect wallet connected to QDay Aevum Testnet.");\n      } else {\n        setNotice("Wallet connected. Switch to QDay Aevum Testnet in your wallet.");\n      }\n    } catch (error) {\n      setNotice(displayError(error));\n    } finally {\n      setBusy(false);\n    }\n  }\n\n  async function connect() {
+  async function connectWalletConnect() {
+    if (!WALLETCONNECT_PROJECT_ID) {
+      setNotice("WalletConnect is not configured. Add NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID in Vercel.");
+      return;
+    }
+    setBusy(true);
+    try {
+      walletConnectProvider = await EthereumProvider.init({
+        projectId: WALLETCONNECT_PROJECT_ID,
+        chains: [qdayAevum.id],
+        optionalChains: [qdayAevum.id],
+        showQrModal: true,
+        rpcMap: { [qdayAevum.id]: "https://rpc-test.qday.info" },
+        metadata: {
+          name: "AevumPay",
+          description: "Invoice-based tUSD8 settlement on QDay Aevum Testnet",
+          url: window.location.origin,
+          icons: [window.location.origin + "/icon.svg"]
+        }
+      });
+      await walletConnectProvider.connect();
+      const wallet = await getWallet(walletConnectProvider);
+      const [address] = await wallet.requestAddresses();
+      const id = await wallet.getChainId();
+      setAccount(address);
+      setChainId(id);
+      if (id === qdayAevum.id) {
+        await refreshBalance(address);
+        setNotice("WalletConnect wallet connected to QDay Aevum Testnet.");
+      } else {
+        setNotice("Wallet connected. Switch to QDay Aevum Testnet in your wallet.");
+      }
+    } catch (error) {
+      setNotice(displayError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function connect() {
     setBusy(true);
     try {
       const wallet = await getWallet();
