@@ -101,7 +101,7 @@ export default function Home() {
     setBusy(true);
     try {
       try {
-        await window.ethereum.request({
+        await activeProvider.request({
           method: "wallet_switchEthereumChain",
           params: [{ chainId: "0xABE5" }]
         });
