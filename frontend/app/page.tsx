@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import EthereumProvider from "@walletconnect/ethereum-provider";
 import {
   createPublicClient,
   createWalletClient,
@@ -37,6 +38,8 @@ declare global {
 
 const publicClient = createPublicClient({ chain: qdayAevum, transport: http() });
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as Address;
+let walletConnectProvider: Awaited<ReturnType<typeof EthereumProvider.init>> | undefined;
+const WALLETCONNECT_PROJECT_ID = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "";
 
 function shortAddress(value?: string) {
   return value ? `${value.slice(0, 6)}…${value.slice(-4)}` : "—";
@@ -72,7 +75,7 @@ export default function Home() {
     return createWalletClient({ chain: qdayAevum, transport: custom(window.ethereum) });
   }
 
-  async function connect() {
+  async function connectWalletConnect() {\n    if (!WALLETCONNECT_PROJECT_ID) {\n      setNotice("WalletConnect is not configured. Add NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID in Vercel.");\n      return;\n    }\n    setBusy(true);\n    try {\n      walletConnectProvider = await EthereumProvider.init({\n        projectId: WALLETCONNECT_PROJECT_ID,\n        chains: [qdayAevum.id],\n        optionalChains: [qdayAevum.id],\n        showQrModal: true,\n        rpcMap: { [qdayAevum.id]: "https://rpc-test.qday.info" },\n        metadata: {\n          name: "AevumPay",\n          description: "Invoice-based tUSD8 settlement on QDay Aevum Testnet",\n          url: window.location.origin,\n          icons: [window.location.origin + "/icon.svg"]\n        }\n      });\n      await walletConnectProvider.connect();\n      const wallet = await getWallet(walletConnectProvider);\n      const [address] = await wallet.requestAddresses();\n      const id = await wallet.getChainId();\n      setAccount(address);\n      setChainId(id);\n      if (id === qdayAevum.id) {\n        await refreshBalance(address);\n        setNotice("WalletConnect wallet connected to QDay Aevum Testnet.");\n      } else {\n        setNotice("Wallet connected. Switch to QDay Aevum Testnet in your wallet.");\n      }\n    } catch (error) {\n      setNotice(displayError(error));\n    } finally {\n      setBusy(false);\n    }\n  }\n\n  async function connect() {
     setBusy(true);
     try {
       const wallet = await getWallet();
@@ -276,7 +279,7 @@ export default function Home() {
       <nav className="topbar">
         <a className="brand" href="#"><span className="brand-mark">A</span><span>AevumPay</span></a>
         <div className="network"><span className="pulse" /> QDay Aevum · Testnet</div>
-        <button className="connect" onClick={connect} disabled={busy}>{account ? shortAddress(account) : "Connect wallet"}</button>
+        <div className="wallet-actions"><button className="connect" onClick={connect} disabled={busy}>{account ? shortAddress(account) : "Browser wallet"}</button><button className="connect walletconnect" onClick={connectWalletConnect} disabled={busy}>WalletConnect</button></div>
       </nav>
 
       <section className="hero">
