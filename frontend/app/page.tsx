@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import EthereumProvider from "@walletconnect/ethereum-provider";
+type EthereumProviderInstance = Awaited<ReturnType<typeof import("@walletconnect/ethereum-provider").EthereumProvider.init>>;
 import {
   createPublicClient,
   createWalletClient,
@@ -38,7 +38,7 @@ declare global {
 
 const publicClient = createPublicClient({ chain: qdayAevum, transport: http() });
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as Address;
-let walletConnectProvider: Awaited<ReturnType<typeof EthereumProvider.init>> | undefined;
+let walletConnectProvider: EthereumProviderInstance | undefined;
 const WALLETCONNECT_PROJECT_ID = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "";
 
 function shortAddress(value?: string) {
@@ -82,7 +82,9 @@ export default function Home() {
       return;
     }
     setBusy(true);
+    setNotice("Opening WalletConnect…");
     try {
+      const { EthereumProvider } = await import("@walletconnect/ethereum-provider");
       walletConnectProvider = await EthereumProvider.init({
         projectId: WALLETCONNECT_PROJECT_ID,
         chains: [qdayAevum.id],
@@ -109,7 +111,8 @@ export default function Home() {
         setNotice("Wallet connected. Switch to QDay Aevum Testnet in your wallet.");
       }
     } catch (error) {
-      setNotice(displayError(error));
+      console.error("AevumPay WalletConnect connection failed:", error);
+      setNotice(`WalletConnect failed: ${displayError(error)}`);
     } finally {
       setBusy(false);
     }
