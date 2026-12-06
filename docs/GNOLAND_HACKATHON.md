@@ -8,7 +8,7 @@ The Gno realm is not an EVM bridge, does not custody tokens, and does not verify
 
 ## Live Onyx testnet deployment
 
-<badge>Live testnet deployment verified</badge>
+**Deployment status:** Live Onyx testnet deployment verified.
 
 - Network: Onyx testnet
 - Chain ID: `onyx-1`
