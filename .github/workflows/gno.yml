@@ -22,8 +22,16 @@ jobs:
     defaults:
       run:
         working-directory: gno/aevumpay
+    env:
+      GNOROOT: ${{ github.workspace }}/gno-source
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout matching Gno source tree for stdlibs and examples
+        uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          ref: v1.8.1
+          path: gno-source
       - name: Install pinned Gno toolchain
         run: |
           curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh -s -- --version v1.8.1
