@@ -1,0 +1,38 @@
+name: Gno CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gno/**"
+      - ".github/workflows/gno.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "gno/**"
+      - ".github/workflows/gno.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gno:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gno/aevumpay
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Gno toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh -s -- --version v1.8.1
+          echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
+      - name: Verify toolchain
+        run: gno version
+      - name: Format Gno source
+        run: gno fmt ./...
+      - name: Lint Gno source
+        run: gno lint ./...
+      - name: Run Gno unit tests
+        run: gno test ./...
