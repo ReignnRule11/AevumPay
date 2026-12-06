@@ -13,12 +13,18 @@
     "react": "19.1.2",
     "react-dom": "19.1.2",
     "viem": "2.58.10",
-    "@walletconnect/ethereum-provider": "2.19.4"
+    "@walletconnect/ethereum-provider": "2.26.1"
   },
   "devDependencies": {
     "@types/node": "22.19.1",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "postcss": "8.5.34",
+    "ws": "8.23.1",
+    "decode-uri-component": "0.5.1",
+    "query-string": "9.5.1"
   }
 }
