@@ -79,7 +79,7 @@ export default function MarketIntelligencePage() {
         <p>Use live CoinMarketCap market quotes to understand the crypto-market equivalent of an invoice before settling it in tUSD8 on QDay Aevum.</p>
         <div className={styles.actions}>
           <button onClick={() => void refresh()} disabled={loading}>{loading ? "Refreshing…" : "Refresh market data ↻"}</button>
-          <span>{updatedAt ? \`Updated at \${updatedAt}\` : "Waiting for market data"}</span>
+          <span>{updatedAt ? `Updated at ${updatedAt}` : "Waiting for market data"}</span>
         </div>
         {authentication === "keyless-public-api" && (
           <p role="status">Live CoinMarketCap public data is active. Add your event-issued CMC_API_KEY in Vercel to switch to authenticated hackathon access.</p>
@@ -101,7 +101,7 @@ export default function MarketIntelligencePage() {
             </div>
             <strong className={styles.price}>{money(quote.priceUsd, quote.priceUsd < 1 ? 6 : 2)}</strong>
             <span className={quote.change24h !== null && quote.change24h < 0 ? styles.negative : styles.positive}>
-              {quote.change24h === null ? "24h change unavailable" : \`\${quote.change24h >= 0 ? "+" : ""}\${quote.change24h.toFixed(2)}% · 24h\`}
+              {quote.change24h === null ? "24h change unavailable" : `${quote.change24h >= 0 ? "+" : ""}${quote.change24h.toFixed(2)}% · 24h`}
             </span>
             <div className={styles.metrics}>
               <div><small>MARKET CAP</small><b>{compactMoney(quote.marketCapUsd)}</b></div>
