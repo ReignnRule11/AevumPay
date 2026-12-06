@@ -323,6 +323,7 @@ export default function Home() {
       <nav className="topbar">
         <a className="brand" href="#"><span className="brand-mark">A</span><span>AevumPay</span></a>
         <div className="network"><span className="pulse" /> QDay Aevum · Testnet</div>
+        <a className="text-link" href="/markets">Market intelligence ↗</a>
         <div className="wallet-actions"><button className="connect" onClick={connect} disabled={busy}>{account ? shortAddress(account) : "Browser wallet"}</button><button className="connect walletconnect" onClick={connectWalletConnect} disabled={busy}>WalletConnect</button></div>
       </nav>
 
