@@ -33,7 +33,9 @@ func TestInvoiceLifecycle(cur realm, t *testing.T) {
 		t.Fatalf("expected OPEN, got %s", invoice.Status)
 	}
 
-	SettleInvoice(cross(cur), id, "qday-aevum-testnet:0xexample")
+	if !SettleInvoice(cross(cur), id, "qday-aevum-testnet:0xexample") {
+		t.Fatal("merchant settlement attestation was rejected")
+	}
 	invoice, exists = GetInvoice(id)
 	if !exists || invoice.Status != StatusSettled {
 		t.Fatal("invoice did not transition to SETTLED")
@@ -49,7 +51,9 @@ func TestInvoiceLifecycle(cur realm, t *testing.T) {
 func TestCancelInvoice(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(merchant))
 	id := CreateInvoice(cross(cur), "INV-CANCEL-1", 5000000, "Cancellation test")
-	CancelInvoice(cross(cur), id)
+	if !CancelInvoice(cross(cur), id) {
+		t.Fatal("merchant cancellation was rejected")
+	}
 
 	invoice, exists := GetInvoice(id)
 	if !exists || invoice.Status != StatusCancelled {
@@ -59,13 +63,11 @@ func TestCancelInvoice(cur realm, t *testing.T) {
 
 func TestDuplicateInvoiceRejected(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(merchant))
-	CreateInvoice(cross(cur), "INV-DUPLICATE-1", 1000000, "First")
-	defer func() {
-		if recover() == nil {
-			t.Fatal("expected duplicate invoice creation to panic")
-		}
-	}()
-	CreateInvoice(cross(cur), "INV-DUPLICATE-1", 1000000, "Duplicate")
+	first := CreateInvoice(cross(cur), "INV-DUPLICATE-1", 1000000, "First")
+	duplicate := CreateInvoice(cross(cur), "INV-DUPLICATE-1", 1000000, "Duplicate")
+	if first == "" || duplicate != "" {
+		t.Fatal("duplicate invoice ID was not rejected")
+	}
 }
 
 func TestOtherMerchantCannotSettleInvoice(cur realm, t *testing.T) {
@@ -73,10 +75,11 @@ func TestOtherMerchantCannotSettleInvoice(cur realm, t *testing.T) {
 	id := CreateInvoice(cross(cur), "INV-OWNER-1", 1000000, "Ownership test")
 
 	testing.SetRealm(testing.NewUserRealm(other))
-	defer func() {
-		if recover() == nil {
-			t.Fatal("expected non-merchant settlement to panic")
-		}
-	}()
-	SettleInvoice(cross(cur), id, "untrusted-reference")
+	if SettleInvoice(cross(cur), id, "untrusted-reference") {
+		t.Fatal("non-merchant was allowed to settle invoice")
+	}
+	invoice, exists := GetInvoice(id)
+	if !exists || invoice.Status != StatusOpen {
+		t.Fatal("unauthorized settlement changed invoice state")
+	}
 }
