@@ -1,5 +1,7 @@
 # AevumPay — Aevum Builder Challenge #1
 
+<p align="center"><img src="frontend/public/aevumpay-logo.svg" alt="AevumPay — Invoice Payments on QDay Aevum" width="680"></p>
+
 [![Solidity CI](https://github.com/ReignnRule11/AevumPay/actions/workflows/solidity.yml/badge.svg)](https://github.com/ReignnRule11/AevumPay/actions/workflows/solidity.yml)
 [![Web CI](https://github.com/ReignnRule11/AevumPay/actions/workflows/web.yml/badge.svg)](https://github.com/ReignnRule11/AevumPay/actions/workflows/web.yml)
 [![Testnet deployment](https://github.com/ReignnRule11/AevumPay/actions/workflows/deploy-aevum.yml/badge.svg)](https://github.com/ReignnRule11/AevumPay/actions/workflows/deploy-aevum.yml)
@@ -13,7 +15,6 @@ A solo-built, invoice-based tUSD8 settlement application for QDay Aevum Testnet.
 - Deployment transaction: `0x88117310544c743377a3d84e3a63f3a37d97295455a72c9d0f4c285560ee6fa`.
 - Foundry suite: 14 tests passed in GitHub Actions.
 - Frontend TypeScript check and Next.js production build passed in GitHub Actions.
-- A Vercel production deployment has been initiated; check the deployment link/status before treating the hosted UI as live.
 - Explorer source verification and live end-to-end invoice settlement remain to be completed.
 
 This is a testnet demonstration, not an audited or production payment system. Test assets have no real-world value.
