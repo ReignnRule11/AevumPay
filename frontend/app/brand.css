@@ -1,0 +1,11 @@
+:root{color-scheme:dark;--bg:#050923;--panel:#0c1230;--line:#26315d;--muted:#a0accb;--mint:#18d9f2;--mint-dark:#075a9b;--text:#f5f7ff}
+body{background-image:radial-gradient(ellipse at 50% -20%,rgba(25,115,255,.2),transparent 52%),radial-gradient(ellipse at 90% 20%,rgba(126,32,245,.12),transparent 38%),linear-gradient(120deg,rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px);background-size:auto,auto,42px 42px,42px 42px}
+.brand{gap:12px}.brand-mark{background:#0b1741 url('/icon.svg') center/cover no-repeat;color:transparent;border:1px solid rgba(24,217,242,.45);box-shadow:0 0 18px rgba(24,217,242,.18)}
+.brand>span:last-child{background:linear-gradient(90deg,#f5f7ff 0 68%,#18d9f2 68% 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.network{color:#b9c9ef}.pulse{background:#18d9f2;box-shadow:0 0 12px #18d9f2}
+.eyebrow,.panel-kicker{color:#35dff3}h1 em{color:#20d9f1}
+.primary{background:linear-gradient(105deg,#1bdcf0,#4b8dff 70%,#a04bff);color:#050923}
+.connect,.secondary{color:#42e4f4;border-color:#315a9a}.walletconnect{border-color:rgba(65,220,245,.45)}
+.metrics,.statusbar{background:rgba(12,18,48,.88)}.panel{background:linear-gradient(145deg,rgba(18,29,69,.98),rgba(10,16,43,.98))}
+.amount-input b,.result button,.statusbar a,footer a{color:#35dff3}.field:focus,.amount-input:focus-within{border-color:#32dff4}
+.status-dot{background:#23def2}
