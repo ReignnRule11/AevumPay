@@ -1,0 +1,48 @@
+name: Gno CI
+
+on:
+  push:
+    branches: [main, feat/gno-invoice-registry]
+    paths:
+      - "gno/**"
+      - ".github/workflows/gno.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "gno/**"
+      - ".github/workflows/gno.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gno:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gno/aevumpay
+    env:
+      GNOROOT: ${{ github.workspace }}/gno-source
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout matching Gno source tree for stdlibs and examples
+        uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          ref: v1.8.1
+          path: gno-source
+      - name: Install pinned Gno toolchain
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh -s -- --version v1.8.1
+          echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
+      - name: Verify toolchain
+        run: gno version
+      - name: Format Gno source
+        run: gno fmt ./...
+      - name: Lint Gno source
+        run: gno lint ./...
+      - name: Run Gno unit tests
+        run: gno test ./...
