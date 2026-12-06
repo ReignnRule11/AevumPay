@@ -13,7 +13,7 @@
     "react": "19.1.2",
     "react-dom": "19.1.2",
     "viem": "2.58.10",
-    "@walletconnect/ethereum-provider": "2.26.1"
+    "@walletconnect/ethereum-provider": "2.19.4"
   },
   "devDependencies": {
     "@types/node": "22.19.1",
