@@ -40,7 +40,7 @@ export async function GET() {
         ? "CoinMarketCap rejected the API key. Check the server-side CMC_API_KEY setting."
         : response.status === 429
           ? "CoinMarketCap rate limit reached. Wait before refreshing."
-          : \`CoinMarketCap request failed with HTTP \${response.status}.\`;
+          : `CoinMarketCap request failed with HTTP ${response.status}.`;
       return NextResponse.json({ error: message }, { status: response.status === 429 ? 429 : 502 });
     }
 
@@ -62,7 +62,7 @@ export async function GET() {
     const missingSymbols = SYMBOLS.filter((symbol) => !quotes.some((quote) => quote.symbol === symbol));
     if (missingSymbols.length > 0) {
       return NextResponse.json(
-        { error: \`CoinMarketCap did not return usable USD quotes for: \${missingSymbols.join(", ")}.\` },
+        { error: `CoinMarketCap did not return usable USD quotes for: ${missingSymbols.join(", ")}.` },
         { status: 502 }
       );
     }
