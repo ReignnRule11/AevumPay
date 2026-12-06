@@ -65,7 +65,7 @@ export async function GET() {
       }];
     });
 
-    const missingSymbols = SYMBOLS.filter((symbol) => !quotes.some((quote) => quote.symbol === symbol));
+    const missingSymbols = ASSETS.filter((asset) => !quotes.some((quote) => quote.symbol === asset.symbol)).map((asset) => asset.symbol);
     if (missingSymbols.length > 0) {
       return NextResponse.json(
         { error: `CoinMarketCap did not return usable USD quotes for: ${missingSymbols.join(", ")}.` },
