@@ -16,6 +16,7 @@ type Quote = {
 type QuoteResponse = {
   source?: string;
   endpoint?: string;
+  authentication?: "authenticated-api-key" | "keyless-public-api";
   quotes?: Quote[];
   error?: string;
 };
@@ -37,6 +38,7 @@ export default function MarketIntelligencePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState("");
+  const [authentication, setAuthentication] = useState<QuoteResponse["authentication"]>();
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -46,6 +48,7 @@ export default function MarketIntelligencePage() {
       const payload = await response.json() as QuoteResponse;
       if (!response.ok) throw new Error(payload.error || "Market data request failed.");
       setQuotes(payload.quotes ?? []);
+      setAuthentication(payload.authentication);
       setUpdatedAt(new Date().toLocaleTimeString());
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Market data request failed.");
@@ -76,8 +79,14 @@ export default function MarketIntelligencePage() {
         <p>Use live CoinMarketCap market quotes to understand the crypto-market equivalent of an invoice before settling it in tUSD8 on QDay Aevum.</p>
         <div className={styles.actions}>
           <button onClick={() => void refresh()} disabled={loading}>{loading ? "Refreshing…" : "Refresh market data ↻"}</button>
-          <span>{updatedAt ? `Updated at ${updatedAt}` : "Waiting for market data"}</span>
+          <span>{updatedAt ? \`Updated at \${updatedAt}\` : "Waiting for market data"}</span>
         </div>
+        {authentication === "keyless-public-api" && (
+          <p role="status">Live CoinMarketCap public data is active. Add your event-issued CMC_API_KEY in Vercel to switch to authenticated hackathon access.</p>
+        )}
+        {authentication === "authenticated-api-key" && (
+          <p role="status">Authenticated CoinMarketCap API access is active.</p>
+        )}
       </header>
 
       {error && <div className={styles.error} role="alert">{error}</div>}
@@ -92,12 +101,15 @@ export default function MarketIntelligencePage() {
             </div>
             <strong className={styles.price}>{money(quote.priceUsd, quote.priceUsd < 1 ? 6 : 2)}</strong>
             <span className={quote.change24h !== null && quote.change24h < 0 ? styles.negative : styles.positive}>
-              {quote.change24h === null ? "24h change unavailable" : `${quote.change24h >= 0 ? "+" : ""}${quote.change24h.toFixed(2)}% · 24h`}
+              {quote.change24h === null ? "24h change unavailable" : \`\${quote.change24h >= 0 ? "+" : ""}\${quote.change24h.toFixed(2)}% · 24h\`}
             </span>
             <div className={styles.metrics}>
               <div><small>MARKET CAP</small><b>{compactMoney(quote.marketCapUsd)}</b></div>
               <div><small>24H VOLUME</small><b>{compactMoney(quote.volume24hUsd)}</b></div>
             </div>
+            <small className={styles.quoteTimestamp}>
+              Provider timestamp: {quote.updatedAt ? new Date(quote.updatedAt).toLocaleString() : "not supplied"}
+            </small>
           </article>
         ))}
       </section>
@@ -125,7 +137,7 @@ export default function MarketIntelligencePage() {
       <section className={styles.disclosure}>
         <strong>Data and settlement disclosure</strong>
         <p>Market data is retrieved server-side from CoinMarketCap. This page provides indicative reference values only; it does not execute trades, convert assets, change the on-chain invoice amount, or affect the tUSD8 settlement contract. Prices can move between refreshes. Verify all amounts independently before signing a transaction.</p>
-        <small>API endpoint: GET /v3/cryptocurrency/quotes/latest · Symbols: BTC, ETH, SOL · Convert: USD</small>
+        <small>API endpoint: GET /v3/cryptocurrency/quotes/latest · Symbols: BTC, ETH, SOL · Convert: USD · App API: GET /api/market-quotes</small>
       </section>
 
       <footer className={styles.footer}>
