@@ -4,12 +4,12 @@ export const dynamic = "force-dynamic";
 
 const CMC_QUOTES_URL = "https://pro-api.coinmarketcap.com/v3/cryptocurrency/quotes/latest";
 const CMC_KEYLESS_QUOTES_URL = "https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/quotes/latest";
-const SYMBOLS = ["BTC", "ETH", "SOL"] as const;
+const ASSETS = [\n  { id: 1, symbol: "BTC" },\n  { id: 1027, symbol: "ETH" },\n  { id: 5426, symbol: "SOL" }\n] as const;
 
 type CmcAsset = {
   name?: string;
   symbol?: string;
-  quote?: Array<{
+  is_active?: number;\n  quote?: Array<{
     symbol?: string;
     price?: number;
     percent_change_24h?: number;
@@ -23,7 +23,7 @@ export async function GET() {
   const apiKey = process.env.CMC_API_KEY;
   const authenticated = Boolean(apiKey);
   const url = new URL(authenticated ? CMC_QUOTES_URL : CMC_KEYLESS_QUOTES_URL);
-  url.searchParams.set("symbol", SYMBOLS.join(","));
+  url.searchParams.set("id", ASSETS.map((asset) => asset.id).join(","));
   url.searchParams.set("convert", "USD");
 
   try {
