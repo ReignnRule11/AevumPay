@@ -2,7 +2,7 @@ name: Gno CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/gno-invoice-registry]
     paths:
       - "gno/**"
       - ".github/workflows/gno.yml"
