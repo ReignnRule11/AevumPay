@@ -3,38 +3,41 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 const CMC_QUOTES_URL = "https://pro-api.coinmarketcap.com/v3/cryptocurrency/quotes/latest";
-const SYMBOLS = ["BTC", "ETH", "SOL"] as const;
-
-type CmcQuote = {
-  price?: number;
-  percent_change_24h?: number;
-  market_cap?: number;
-  volume_24h?: number;
-  last_updated?: string;
-};
+const CMC_KEYLESS_QUOTES_URL = "https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/quotes/latest";
+const ASSETS = [
+  { id: 1, symbol: "BTC" },
+  { id: 1027, symbol: "ETH" },
+  { id: 5426, symbol: "SOL" }
+] as const;
 
 type CmcAsset = {
+  id?: number;
   name?: string;
   symbol?: string;
-  quote?: Array<{ symbol?: string; price?: number; percent_change_24h?: number; market_cap?: number; volume_24h?: number; last_updated?: string }>;
+  is_active?: number;
+  quote?: Array<{
+    symbol?: string;
+    price?: number;
+    percent_change_24h?: number;
+    market_cap?: number;
+    volume_24h?: number;
+    last_updated?: string;
+  }>;
 };
 
 export async function GET() {
   const apiKey = process.env.CMC_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "CoinMarketCap API is not configured. Add CMC_API_KEY to the server-side Vercel environment." },
-      { status: 503 }
-    );
-  }
-
-  const url = new URL(CMC_QUOTES_URL);
-  url.searchParams.set("symbol", SYMBOLS.join(","));
+  const authenticated = Boolean(apiKey);
+  const url = new URL(authenticated ? CMC_QUOTES_URL : CMC_KEYLESS_QUOTES_URL);
+  url.searchParams.set("id", ASSETS.map((asset) => asset.id).join(","));
   url.searchParams.set("convert", "USD");
 
   try {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (apiKey) headers["X-CMC_PRO_API_KEY"] = apiKey;
+
     const response = await fetch(url, {
-      headers: { "X-CMC_PRO_API_KEY": apiKey, Accept: "application/json" },
+      headers,
       next: { revalidate: 20 }
     });
 
@@ -62,12 +65,21 @@ export async function GET() {
       }];
     });
 
-    if (quotes.length === 0) {
-      return NextResponse.json({ error: "CoinMarketCap returned no usable USD quotes." }, { status: 502 });
+    const missingSymbols = ASSETS.filter((asset) => !quotes.some((quote) => quote.symbol === asset.symbol)).map((asset) => asset.symbol);
+    if (missingSymbols.length > 0) {
+      return NextResponse.json(
+        { error: `CoinMarketCap did not return usable USD quotes for: ${missingSymbols.join(", ")}.` },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json(
-      { source: "CoinMarketCap", endpoint: "/v3/cryptocurrency/quotes/latest", quotes },
+      {
+        source: "CoinMarketCap",
+        endpoint: "/v3/cryptocurrency/quotes/latest",
+        authentication: authenticated ? "authenticated-api-key" : "keyless-public-api",
+        quotes
+      },
       { headers: { "Cache-Control": "private, max-age=15, stale-while-revalidate=5" } }
     );
   } catch {
