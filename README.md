@@ -78,6 +78,12 @@ npm run dev
 
 The UI connects to an injected EVM wallet, switches to QDay Aevum Testnet, creates and fetches invoices, requests exact tUSD8 approval and submits payment transactions. See [frontend/README.md](frontend/README.md).
 
+## CoinMarketCap Market Intelligence (new hackathon integration)
+
+A separate `/markets` experience retrieves BTC, ETH and SOL USD quotes through the CoinMarketCap Pro API. It displays 24-hour price movement, market capitalization, 24-hour volume, and indicative crypto equivalents for a user-entered USD invoice reference amount. It is read-only and does not alter or settle an on-chain invoice.
+
+Configure the server-only `CMC_API_KEY` environment variable in Vercel (never use a `NEXT_PUBLIC_` prefix). See [docs/CMC_HACKATHON.md](docs/CMC_HACKATHON.md) for the endpoint, registration, security boundaries and submission evidence checklist.
+
 ## Deployment
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The manually gated GitHub Actions workflow deploys to the testnet using a dedicated test-only wallet private key stored as the repository secret `AEVUM_DEPLOYER_PRIVATE_KEY`.
