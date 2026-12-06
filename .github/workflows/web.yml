@@ -31,13 +31,24 @@ jobs:
           cache-dependency-path: frontend/package.json
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Dependency security audit
+      - name: Dependency security audit (zero findings required)
+        shell: bash
         run: |
           npm audit --json > npm-audit.json || true
           node <<'NODE'
           const fs = require('node:fs');
-          const report = JSON.parse(fs.readFileSync('npm-audit.json', 'utf8'));
-          const counts = report.metadata?.vulnerabilities ?? {};
+          let report;
+          try {
+            report = JSON.parse(fs.readFileSync('npm-audit.json', 'utf8'));
+          } catch (error) {
+            console.error('npm audit did not return valid JSON:', error);
+            process.exit(1);
+          }
+          const counts = report.metadata?.vulnerabilities;
+          if (!counts) {
+            console.error('npm audit report is missing vulnerability metadata.');
+            process.exit(1);
+          }
           console.log('Dependency audit summary:', JSON.stringify(counts));
           for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
             console.log(JSON.stringify({
@@ -53,13 +64,19 @@ jobs:
               })
             }));
           }
+          if (counts.total !== 0) {
+            console.error(`Security gate failed: ${counts.total} vulnerable dependency finding(s) remain.`);
+            process.exit(1);
+          }
+          console.log('Security gate passed: zero dependency vulnerabilities reported.');
           NODE
       - name: Upload dependency audit report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: aevumpay-npm-audit
           path: frontend/npm-audit.json
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 14
       - name: Type check
         run: npm run typecheck
