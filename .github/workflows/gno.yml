@@ -33,6 +33,8 @@ jobs:
           ref: v1.8.1
           path: gno-source
       - name: Install pinned Gno toolchain
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh -s -- --version v1.8.1
           echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
