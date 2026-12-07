@@ -50,6 +50,6 @@ The API key is read only from the server-side \`CMC_API_KEY\` environment variab
 - Keyless mode is a temporary public-data fallback. The hackathon submission must use the participant's own event-issued API key.
 - This integration must be identified as the new hackathon work in the DoraHacks submission.
 
-## API response evidence
+## Verified production API response evidence
 
-Add a redacted example response captured from the deployed application after the participant's key is configured. Do not add an invented or sample response as live evidence.
+A redacted response captured from the deployed application on 2026-12-07 is committed at [docs/evidence/cmc-market-quotes-2026-12-07.json](evidence/cmc-market-quotes-2026-12-07.json). The HTTP response was 200 OK and identified `authenticated-api-key` mode. The exact server implementation is [frontend/app/api/market-quotes/route.ts](../frontend/app/api/market-quotes/route.ts). No API key or secret request headers are included in the evidence file.
