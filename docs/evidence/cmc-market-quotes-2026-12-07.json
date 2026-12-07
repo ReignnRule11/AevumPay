@@ -1,0 +1,46 @@
+{
+  "capture": {
+    "capturedAt": "2026-12-07T07:37:14Z",
+    "httpStatus": 200,
+    "statusText": "OK",
+    "endpoint": "https://aevumpay-puce.vercel.app/api/market-quotes",
+    "responseDate": "Mon, 07 Dec 2026 07:37:14 GMT",
+    "cacheControl": "private, max-age=15",
+    "providerTimestamp": "2026-12-07T07:30:02.000Z",
+    "note": "Captured from the deployed application endpoint. No API key or request headers are included."
+  },
+  "response": {
+    "source": "CoinMarketCap",
+    "endpoint": "/v3/cryptocurrency/quotes/latest",
+    "authentication": "authenticated-api-key",
+    "quotes": [
+      {
+        "name": "Bitcoin",
+        "symbol": "BTC",
+        "priceUsd": 48120.31807616962,
+        "change24h": 10.105745013727,
+        "marketCapUsd": 968177190668.677,
+        "volume24hUsd": 45229678210.79652,
+        "updatedAt": "2026-12-07T07:30:02.000Z"
+      },
+      {
+        "name": "Ethereum",
+        "symbol": "ETH",
+        "priceUsd": 1489.1423742728834,
+        "change24h": 7.081064796547,
+        "marketCapUsd": 182095603230.83453,
+        "volume24hUsd": 15149588326.288387,
+        "updatedAt": "2026-12-07T07:30:02.000Z"
+      },
+      {
+        "name": "Solana",
+        "symbol": "SOL",
+        "priceUsd": 61.95696914504546,
+        "change24h": 5.473508556002,
+        "marketCapUsd": 36787354543.350044,
+        "volume24hUsd": 4161499045.406597,
+        "updatedAt": "2026-12-07T07:30:02.000Z"
+      }
+    ]
+  }
+}

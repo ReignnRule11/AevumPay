@@ -29,7 +29,7 @@ Merchants and payers handling stablecoin-denominated invoices may want a quick v
 ## CoinMarketCap API usage
 
 - Provider endpoint: `GET https://pro-api.coinmarketcap.com/v3/cryptocurrency/quotes/latest`
-- Parameters: `symbol=BTC,ETH,SOL` and `convert=USD`
+- Query parameters: `id=1,1027,5426` (Bitcoin, Ethereum, Solana) and `convert=USD`
 - Authentication: server-side `X-CMC_PRO_API_KEY` header
 - Server environment variable: `CMC_API_KEY` (never expose or commit its value)
 - Application endpoint: `GET /api/market-quotes`
@@ -45,6 +45,8 @@ The application uses the authenticated endpoint when `CMC_API_KEY` is configured
 - The deployed application endpoint `GET https://aevumpay-puce.vercel.app/api/market-quotes` returned HTTP 200.
 - The response identified its authentication mode as `authenticated-api-key`.
 - The response returned BTC, ETH and SOL USD quote data, including price, 24-hour change, market capitalization, volume and provider timestamp.
+- A fresh response was captured on 2026-12-07 at 07:37:14 UTC (HTTP response date); provider quote timestamp: 2026-12-07T07:30:02.000Z. The redacted response is committed at [docs/evidence/cmc-market-quotes-2026-12-07.json](evidence/cmc-market-quotes-2026-12-07.json).
+- Exact server route source: [frontend/app/api/market-quotes/route.ts](https://github.com/ReignnRule11/AevumPay/blob/main/frontend/app/api/market-quotes/route.ts). The route sends `X-CMC_PRO_API_KEY` only from the server and returns a normalized response without forwarding request headers.
 - The CMC key is configured as a sensitive, Production-only Vercel environment variable named `CMC_API_KEY`. Its value was not exposed.
 
 ### Mobile browser functional checks
@@ -71,7 +73,7 @@ The above is evidence of the deployed UI and API behavior. It is not a claim tha
 - CI run for Gno documentation/deployment evidence: https://github.com/ReignnRule11/AevumPay/actions/runs/47717144127
 - Main CI run covering dependency audit, TypeScript typecheck and Next.js build: https://github.com/ReignnRule11/AevumPay/actions/runs/47701223886
 
-**Still required for the final submission evidence bundle:** attach a redacted raw JSON response from the production `/api/market-quotes` endpoint and a source-code permalink to the API route. Do not include API keys, request headers containing secrets, or other credentials. The UI screenshots alone do not replace the required code-and-response evidence.
+The redacted raw production JSON response and direct API-route source permalink are now included above. The response contains market data only; no API key or request headers are included.
 
 ## What the API made possible
 
@@ -119,8 +121,8 @@ Post this only after the DoraHacks Build URL and demo recording are available. P
 - [x] Verify authenticated production API response (HTTP 200).
 - [x] Verify live refresh and invoice calculator on Android.
 - [x] Explain the feature's value and known integration constraints.
-- [ ] Capture and attach a redacted raw production JSON response.
-- [ ] Add a direct GitHub permalink to the exact server API route source.
+- [x] Capture and attach a redacted raw production JSON response.
+- [x] Add a direct GitHub permalink to the exact server API route source.
 - [ ] Record and upload the 3-minute demo.
 - [ ] Create the DoraHacks Build and copy its public URL.
 - [ ] Publish the X post with the DoraHacks Build URL, demo link and `#BuildwithCMC`.
