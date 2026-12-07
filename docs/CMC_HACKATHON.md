@@ -15,7 +15,7 @@ Markets and Trading Tools.
 - Provider: CoinMarketCap API
 - Authenticated endpoint: \`GET https://pro-api.coinmarketcap.com/v3/cryptocurrency/quotes/latest\`
 - Keyless preview endpoint: \`GET https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/quotes/latest\`
-- Query parameters: \`symbol=BTC,ETH,SOL\`, \`convert=USD\`
+- Query parameters: \`id=1,1027,5426 (Bitcoin, Ethereum, Solana)\`, \`convert=USD\`
 - Authentication for the hackathon submission: server-side \`X-CMC_PRO_API_KEY\` header
 - Application endpoint: \`GET /api/market-quotes\`
 - Refresh/cache window: 20 seconds upstream, 15 seconds browser-facing cache
